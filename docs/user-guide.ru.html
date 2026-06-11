@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vid2frames User Guide</title>
+  <style>
+    @page { size: A4; margin: 16mm 15mm 18mm; }
+    :root {
+      --ink: #172026;
+      --muted: #5d6975;
+      --line: #d8e0e7;
+      --soft: #f4f7f9;
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --code: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 10.8pt/1.48 "Inter", "Segoe UI", Arial, sans-serif;
+      background: white;
+    }
+    .cover {
+      min-height: 247mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      border-top: 8px solid var(--accent);
+      padding-top: 28mm;
+    }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 9pt; }
+    h1 { font-size: 38pt; line-height: 1.02; margin: 8mm 0 6mm; letter-spacing: 0; }
+    .subtitle { font-size: 15pt; color: var(--muted); max-width: 150mm; }
+    .cover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 18mm; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 6mm; background: var(--soft); }
+    .metric strong { display: block; font-size: 18pt; color: var(--accent); margin-bottom: 2mm; }
+    .footer-note { color: var(--muted); font-size: 9.5pt; }
+    h2 { font-size: 21pt; line-height: 1.15; margin: 12mm 0 4mm; padding-bottom: 2mm; border-bottom: 1px solid var(--line); page-break-after: avoid; }
+    h3 { font-size: 14pt; margin: 8mm 0 2.5mm; page-break-after: avoid; }
+    h4 { font-size: 11.5pt; margin: 5mm 0 1.5mm; page-break-after: avoid; }
+    p { margin: 0 0 3.5mm; }
+    a { color: var(--accent); text-decoration: none; }
+    code, pre { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
+    code { color: var(--code); background: #eef2f5; padding: 0.2mm 1mm; border-radius: 4px; font-size: 9.7pt; }
+    pre { background: #111827; color: #eef2ff; border-radius: 8px; padding: 4mm; overflow-wrap: break-word; white-space: pre-wrap; font-size: 8.8pt; line-height: 1.42; margin: 2mm 0 5mm; page-break-inside: avoid; }
+    pre .comment { color: #93c5fd; }
+    table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; page-break-inside: avoid; }
+    th, td { border: 1px solid var(--line); padding: 2.8mm 3mm; vertical-align: top; }
+    th { background: #e7f3f1; text-align: left; color: #0f3f3a; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    .toc { columns: 2; column-gap: 10mm; margin-top: 8mm; }
+    .toc a { display: block; break-inside: avoid; color: var(--ink); padding: 1.6mm 0; border-bottom: 1px dotted var(--line); }
+    .callout { border-left: 4px solid var(--accent); background: #eef8f6; padding: 4mm 5mm; margin: 4mm 0 6mm; page-break-inside: avoid; }
+    .warn { border-left-color: var(--accent-2); background: #fff7ed; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 4mm 0 6mm; }
+    .card { border: 1px solid var(--line); border-radius: 8px; padding: 4mm; page-break-inside: avoid; }
+    .card h3, .card h4 { margin-top: 0; }
+    .page-break { page-break-before: always; }
+    .small { font-size: 9.2pt; color: var(--muted); }
+    .kbd { display: inline-block; border: 1px solid #bcc7d1; border-bottom-width: 2px; border-radius: 4px; padding: 0 .9mm; background: white; font-size: 8.8pt; }
+    ul, ol { margin: 0 0 4mm 6mm; padding: 0; }
+    li { margin-bottom: 1.4mm; }
+    .cmd-title { font-weight: 700; color: #dbeafe; display: block; margin-bottom: 1mm; }
+    .stamp { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1mm 3mm; margin-right: 1.5mm; color: var(--muted); background: white; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="eyebrow">User guide</div>
+      <h1>vid2frames</h1>
+      <p class="subtitle">Подробное руководство по извлечению кадров из видео: режимы по FPS, по времени, каждый N-й кадр, фиксированное количество кадров, диапазоны, форматы, качество и сборка с bundled FFmpeg.</p>
+      <div class="cover-grid">
+        <div class="metric"><strong>5 режимов</strong>fps, every-seconds, every-frame, count, all</div>
+        <div class="metric"><strong>3 формата</strong>JPG, PNG, WEBP</div>
+        <div class="metric"><strong>2 платформы</strong>Windows и Linux с автоскачиванием FFmpeg при сборке</div>
+        <div class="metric"><strong>0 runtime deps</strong>если использовать dist-пакет с bin/ffmpeg и bin/ffprobe</div>
+      </div>
+    </div>
+    <p class="footer-note">Версия документа: 1.0. Проект: vid2frames. Команды ниже рассчитаны на готовый бинарник из dist-папки или на бинарник, доступный в PATH.</p>
+  </section>
+
+  <h2>Содержание</h2>
+  <nav class="toc">
+    <a href="#overview">1. Что делает утилита</a>
+    <a href="#install">2. Установка и структура dist</a>
+    <a href="#syntax">3. Общий синтаксис</a>
+    <a href="#modes">4. Все режимы извлечения</a>
+    <a href="#ranges">5. Диапазоны времени</a>
+    <a href="#formats">6. Форматы и качество</a>
+    <a href="#outputs">7. Имена файлов и директории</a>
+    <a href="#batch">8. Пакетная обработка</a>
+    <a href="#recipes">9. Готовые сценарии</a>
+    <a href="#build">10. Сборка с автоскачиванием FFmpeg</a>
+    <a href="#macos">11. macOS</a>
+    <a href="#troubleshooting">12. Диагностика проблем</a>
+    <a href="#reference">13. Справочник параметров</a>
+  </nav>
+
+  <h2 id="overview">1. Что делает утилита</h2>
+  <p><code>vid2frames</code> извлекает изображения из видеофайла через FFmpeg. Утилита не декодирует видео самостоятельно: она формирует корректную команду FFmpeg, подставляет фильтры, следит за режимом, качеством, диапазонами и путями вывода.</p>
+  <div class="callout">
+    <strong>Главная идея:</strong> пользователь запускает один бинарник, а FFmpeg и FFprobe лежат рядом в папке <code>bin/</code>. Поэтому на Windows и Linux не нужно отдельно устанавливать FFmpeg в систему.
+  </div>
+  <p>Поддерживаются пять вариантов извлечения:</p>
+  <table>
+    <thead><tr><th>Режим</th><th>Когда использовать</th><th>Ключевой параметр</th></tr></thead>
+    <tbody>
+      <tr><td><code>fps</code></td><td>Нужно фиксированное число кадров в секунду.</td><td><code>--fps</code></td></tr>
+      <tr><td><code>every-seconds</code></td><td>Нужно брать кадр каждые N секунд.</td><td><code>--seconds</code></td></tr>
+      <tr><td><code>every-frame</code></td><td>Нужно брать каждый N-й декодированный кадр исходного видео.</td><td><code>--frame-step</code></td></tr>
+      <tr><td><code>count</code></td><td>Нужно примерно N равномерно распределенных кадров со всего видео или диапазона.</td><td><code>--count</code></td></tr>
+      <tr><td><code>all</code></td><td>Нужно выгрузить каждый декодированный кадр.</td><td>нет</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="install">2. Установка и структура dist</h2>
+  <p>Готовая сборка должна выглядеть так:</p>
+  <div class="grid">
+    <div class="card"><h3>Windows</h3><pre>dist/windows-amd64/
+  vid2frames.exe
+  bin/ffmpeg.exe
+  bin/ffprobe.exe</pre></div>
+    <div class="card"><h3>Linux</h3><pre>dist/linux-amd64/
+  vid2frames
+  bin/ffmpeg
+  bin/ffprobe</pre></div>
+  </div>
+  <p>При запуске утилита ищет FFmpeg в таком порядке:</p>
+  <ol>
+    <li>Путь, явно переданный через <code>--ffmpeg</code> или <code>--ffprobe</code>.</li>
+    <li>Папка <code>bin/</code> рядом с исполняемым файлом <code>vid2frames</code>.</li>
+    <li>Та же папка, где лежит <code>vid2frames</code>.</li>
+    <li>Системный <code>PATH</code>.</li>
+  </ol>
+  <div class="warn callout"><strong>Важно:</strong> режим <code>count</code> использует <code>ffprobe</code>, потому что ему нужно узнать длительность видео и вычислить частоту выборки.</div>
+
+  <h2 id="syntax">3. Общий синтаксис</h2>
+  <pre><span class="cmd-title">Базовая форма</span>vid2frames [options] input.mp4</pre>
+  <p>Путь к входному видео всегда передается последним позиционным аргументом. Папка вывода по умолчанию: <code>frames</code>. Формат по умолчанию: <code>jpg</code>. Префикс файлов по умолчанию: <code>frame</code>.</p>
+  <pre><span class="cmd-title">Минимальный запуск</span>vid2frames input.mp4</pre>
+  <p>Такой запуск использует режим по умолчанию <code>--mode fps --fps 1</code>, то есть извлекает один кадр в секунду.</p>
+  <pre><span class="cmd-title">Проверить команду без конвертации</span>vid2frames --mode count --count 30 --dry-run input.mp4</pre>
+  <p><code>--dry-run</code> выводит FFmpeg-команду, но не создает кадры. Это удобно для проверки фильтра, диапазона и путей.</p>
+
+  <h2 id="modes" class="page-break">4. Все режимы извлечения</h2>
+  <h3>4.1 Режим fps</h3>
+  <p>Режим <code>fps</code> берет заданное число кадров в секунду. Подходит для превью, аналитики, датасетов, таймлапсов и быстрых сэмплов.</p>
+  <pre>vid2frames --mode fps --fps 1 --out frames input.mp4</pre>
+  <table><thead><tr><th>Значение</th><th>Результат</th></tr></thead><tbody>
+    <tr><td><code>--fps 1</code></td><td>1 кадр каждую секунду.</td></tr>
+    <tr><td><code>--fps 2</code></td><td>2 кадра каждую секунду.</td></tr>
+    <tr><td><code>--fps 0.5</code></td><td>1 кадр каждые 2 секунды.</td></tr>
+  </tbody></table>
+
+  <h3>4.2 Режим every-seconds</h3>
+  <p>Режим <code>every-seconds</code> удобен, когда пользователь мыслит интервалом, а не частотой.</p>
+  <pre>vid2frames --mode every-seconds --seconds 5 input.mp4</pre>
+  <p>Команда выше берет один кадр каждые 5 секунд. Это эквивалентно <code>--mode fps --fps 0.2</code>, но читается проще.</p>
+
+  <h3>4.3 Режим every-frame</h3>
+  <p>Режим <code>every-frame</code> выбирает каждый N-й декодированный кадр исходного видео. Это отличается от выборки по времени: если исходник 60 FPS и указано <code>--frame-step 10</code>, получится примерно 6 кадров в секунду. Если исходник 25 FPS, получится примерно 2.5 кадра в секунду.</p>
+  <pre>vid2frames --mode every-frame --frame-step 10 input.mp4</pre>
+  <div class="callout"><strong>Когда выбирать:</strong> когда важна привязка к порядковому номеру кадра, например для ML-разметки, отладки видеопайплайнов или контроля каждого N-го исходного кадра.</div>
+
+  <h3>4.4 Режим count</h3>
+  <p>Режим <code>count</code> сам считает, с какой частотой нужно брать кадры, чтобы получить заданное количество изображений по всей длительности видео или выбранного диапазона.</p>
+  <pre>vid2frames --mode count --count 120 input.mp4</pre>
+  <p>Если видео длится 60 секунд, команда выше рассчитает примерно <code>fps=2</code> и ограничит результат 120 кадрами. Для диапазона длительность считается по <code>--from</code> и <code>--to</code>.</p>
+  <pre>vid2frames --mode count --count 20 --from 00:01:00 --to 00:02:00 input.mp4</pre>
+  <div class="warn callout"><strong>Точность:</strong> режим стремится получить указанное количество кадров, но реальный результат зависит от декодирования, длительности, контейнера и поведения FFmpeg на границах. Утилита дополнительно ставит <code>-frames:v</code>, чтобы не превысить <code>--count</code>.</div>
+
+  <h3>4.5 Режим all</h3>
+  <p>Режим <code>all</code> экспортирует каждый декодированный кадр. Это самый тяжелый режим по диску и времени.</p>
+  <pre>vid2frames --mode all --out all_frames input.mp4</pre>
+  <p>Для длинного видео такой режим может создать сотни тысяч файлов. Рекомендуется заранее оценить FPS и длительность.</p>
+
+  <h2 id="ranges">5. Диапазоны времени</h2>
+  <p>Параметры <code>--from</code> и <code>--to</code> ограничивают участок видео. Форматы времени:</p>
+  <table><thead><tr><th>Формат</th><th>Пример</th><th>Значение</th></tr></thead><tbody>
+    <tr><td>секунды</td><td><code>90</code></td><td>90 секунд</td></tr>
+    <tr><td>секунды с суффиксом</td><td><code>10s</code></td><td>10 секунд</td></tr>
+    <tr><td>минуты:секунды</td><td><code>01:30</code></td><td>1 минута 30 секунд</td></tr>
+    <tr><td>часы:минуты:секунды</td><td><code>01:02:03</code></td><td>1 час 2 минуты 3 секунды</td></tr>
+  </tbody></table>
+  <pre>vid2frames --mode fps --fps 2 --from 00:01:00 --to 00:01:30 input.mp4</pre>
+  <p>Команда выше берет 2 кадра в секунду только между 1:00 и 1:30.</p>
+
+  <h2 id="formats">6. Форматы и качество</h2>
+  <p>Параметр <code>--format</code> управляет расширением и кодеком изображений.</p>
+  <table><thead><tr><th>Формат</th><th>Когда использовать</th><th>Особенности</th></tr></thead><tbody>
+    <tr><td><code>jpg</code></td><td>Превью, датасеты, много кадров, экономия места.</td><td>Сжатие с потерями, регулируется <code>--quality</code>.</td></tr>
+    <tr><td><code>png</code></td><td>Нужны lossless-кадры, скриншоты интерфейса, точные пиксели.</td><td>Файлы часто крупнее; <code>--quality</code> не применяется.</td></tr>
+    <tr><td><code>webp</code></td><td>Нужны компактные кадры для web-пайплайна.</td><td>Сжатие регулируется <code>--quality</code>.</td></tr>
+  </tbody></table>
+  <pre>vid2frames --mode count --count 50 --format jpg --quality 85 input.mp4
+vid2frames --mode fps --fps 1 --format png input.mp4
+vid2frames --mode every-seconds --seconds 10 --format webp --quality 80 input.mp4</pre>
+  <p>Для JPG утилита переводит удобную шкалу <code>1-100</code> в шкалу FFmpeg <code>-q:v</code>, где меньшее значение означает лучшее качество. Для WEBP значение передается как качество FFmpeg напрямую.</p>
+
+  <h2 id="outputs">7. Имена файлов и директории</h2>
+  <p>По умолчанию кадры пишутся в папку <code>frames</code> и называются <code>frame_000001.jpg</code>, <code>frame_000002.jpg</code> и так далее.</p>
+  <pre>vid2frames --out preview --prefix shot --format png input.mp4</pre>
+  <p>Результат:</p>
+  <pre>preview/shot_000001.png
+preview/shot_000002.png
+preview/shot_000003.png</pre>
+  <p>Если файлы уже существуют, FFmpeg не будет их перезаписывать без <code>--overwrite</code>.</p>
+  <pre>vid2frames --mode count --count 10 --out frames --overwrite input.mp4</pre>
+
+
+  <h2 id="batch">8. Пакетная обработка</h2>
+  <p>Пакетный режим включается параметром <code>--input-dir</code>. Вместо одного видео утилита сканирует папку, находит видеофайлы по расширениям и применяет к каждому файлу тот же режим нарезки: <code>fps</code>, <code>every-seconds</code>, <code>every-frame</code>, <code>count</code> или <code>all</code>.</p>
+  <pre><span class="cmd-title">Повторить дерево папок</span>vid2frames --input-dir videos --out frames --mode count --count 20</pre>
+  <p>По умолчанию используется <code>--batch-layout mirror</code>. Для каждого видео создается отдельная папка, а дерево относительно <code>--input-dir</code> повторяется внутри <code>--out</code>.</p>
+  <pre>videos/cam1/day/a.mp4       -> frames/cam1/day/a/frame_000001.jpg
+videos/cam1/day/b.mp4       -> frames/cam1/day/b/frame_000001.jpg
+videos/cam2/session/c.mov   -> frames/cam2/session/c/frame_000001.jpg</pre>
+  <h3>Плоский выход в одну папку</h3>
+  <p>Если нужно сложить все кадры в один каталог, используйте <code>--batch-layout flat</code>. В этом режиме <code>--out</code> не получает подпапки: все кадры пишутся напрямую туда, а относительный путь исходного видео добавляется в префикс имени.</p>
+  <pre><span class="cmd-title">Одна выходная папка без конфликтов имен</span>vid2frames --input-dir videos --out frames --batch-layout flat --mode fps --fps 1</pre>
+  <pre>videos/cam1/day/a.mp4       -> frames/frame_cam1_day_a_mp4_000001.jpg
+videos/cam1/day/b.mp4       -> frames/frame_cam1_day_b_mp4_000001.jpg
+videos/cam2/session/c.mov   -> frames/frame_cam2_session_c_mov_000001.jpg</pre>
+  <div class="callout"><strong>Защита от перетирания:</strong> в плоском режиме в префикс попадает относительный путь и расширение исходного видео. Поэтому файлы из разных подпапок и файлы вроде <code>a.mp4</code>/<code>a.mov</code> получают разные имена.</div>
+  <h3>Настройки поиска</h3>
+  <table><thead><tr><th>Параметр</th><th>Описание</th></tr></thead><tbody>
+    <tr><td><code>--recursive</code></td><td>Сканировать дерево папок рекурсивно. По умолчанию включено. Для только верхнего уровня используйте <code>--recursive=false</code>.</td></tr>
+    <tr><td><code>--extensions</code></td><td>Список расширений через запятую. По умолчанию: <code>mp4,mov,mkv,avi,webm,m4v,mpg,mpeg,wmv,flv,ts,m2ts</code>.</td></tr>
+    <tr><td><code>--keep-going</code></td><td>Продолжать обработку остальных файлов, если один файл завершился ошибкой.</td></tr>
+    <tr><td><code>--batch-layout</code></td><td><code>mirror</code> для повторения дерева или <code>flat</code> для одной выходной папки.</td></tr>
+  </tbody></table>
+
+  <h2 id="recipes" class="page-break">9. Готовые сценарии</h2>
+  <div class="card"><h3>Сделать 30 равномерных превью со всего видео</h3><pre>vid2frames --mode count --count 30 --out preview input.mp4</pre></div>
+  <div class="card"><h3>Взять кадр каждые 10 секунд</h3><pre>vid2frames --mode every-seconds --seconds 10 --out every10s input.mp4</pre></div>
+  <div class="card"><h3>Выгрузить каждый 25-й кадр</h3><pre>vid2frames --mode every-frame --frame-step 25 --out every25frames input.mp4</pre></div>
+  <div class="card"><h3>Взять 2 кадра в секунду из первого часа</h3><pre>vid2frames --mode fps --fps 2 --from 0 --to 01:00:00 --out first_hour input.mp4</pre></div>
+  <div class="card"><h3>Сделать PNG-кадры из короткого диапазона</h3><pre>vid2frames --mode all --from 00:00:10 --to 00:00:15 --format png --out exact_frames input.mp4</pre></div>
+  <div class="card"><h3>Проверить FFmpeg-команду перед запуском</h3><pre>vid2frames --mode count --count 100 --format webp --quality 75 --dry-run input.mp4</pre></div>
+
+  <h2 id="build">10. Сборка с автоскачиванием FFmpeg</h2>
+  <p>В проекте есть build-wrapper <code>tools/build</code>. Он скачивает FFmpeg/FFprobe под выбранную платформу, кладет их в <code>dist/&lt;os&gt;-&lt;arch&gt;/bin/</code> и собирает приложение.</p>
+  <pre><span class="cmd-title">Текущая платформа</span>go run ./tools/build</pre>
+  <pre><span class="cmd-title">Windows x64</span>go run ./tools/build --target-os windows --target-arch amd64</pre>
+  <pre><span class="cmd-title">Linux x64</span>go run ./tools/build --target-os linux --target-arch amd64
+go run ./tools/build --target-os darwin --target-arch arm64 --no-ffmpeg
+go run ./tools/build --target-os darwin --target-arch amd64 --no-ffmpeg</pre>
+  <p>Поддерживаемые bundled-цели:</p>
+  <p><span class="stamp">windows/amd64</span><span class="stamp">windows/arm64</span><span class="stamp">linux/amd64</span><span class="stamp">linux/arm64</span></p>
+  <p>Скачанные архивы кешируются в <code>.cache/ffmpeg/</code>. Повторная сборка той же цели использует кеш и не скачивает архив заново.</p>
+  <div class="warn callout"><strong>Почему не <code>GOOS=windows go run ./tools/build</code>:</strong> так Go соберет сам build-wrapper под Windows и попытается запустить Windows-бинарник на Linux. Поэтому target задается флагами <code>--target-os</code> и <code>--target-arch</code>.</div>
+
+
+  <h2 id="macos">11. macOS</h2>
+  <p>Для macOS build-wrapper собирает само приложение, но не скачивает bundled FFmpeg. Это сделано намеренно: для Mac надежнее использовать FFmpeg из Homebrew.</p>
+  <pre><span class="cmd-title">Сборка Apple Silicon</span>go run ./tools/build --target-os darwin --target-arch arm64 --no-ffmpeg</pre>
+  <pre><span class="cmd-title">Сборка Intel Mac</span>go run ./tools/build --target-os darwin --target-arch amd64 --no-ffmpeg</pre>
+  <p>На самом Mac перед использованием установите FFmpeg:</p>
+  <pre>brew install ffmpeg</pre>
+  <p>После этого <code>vid2frames</code> найдет <code>ffmpeg</code> и <code>ffprobe</code> через системный <code>PATH</code>. Если FFmpeg не найден, утилита покажет подсказку с командой Homebrew.</p>
+
+  <h2 id="troubleshooting">12. Диагностика проблем</h2>
+  <table><thead><tr><th>Симптом</th><th>Причина</th><th>Что сделать</th></tr></thead><tbody>
+    <tr><td><code>ffmpeg not found</code></td><td>Рядом с бинарником нет <code>bin/ffmpeg</code>, и FFmpeg не найден в PATH.</td><td>Использовать dist-сборку или указать <code>--ffmpeg PATH</code>.</td></tr>
+    <tr><td><code>ffprobe not found</code></td><td>Запущен режим <code>count</code>, но нет FFprobe.</td><td>Положить <code>ffprobe</code> в <code>bin/</code> или указать <code>--ffprobe PATH</code>.</td></tr>
+    <tr><td>Кадров меньше, чем ожидалось</td><td>Короткий диапазон, особенности контейнера или границы видео.</td><td>Проверить <code>--from</code>/<code>--to</code>, запустить с <code>--dry-run</code>.</td></tr>
+    <tr><td>Очень много файлов</td><td>Использован <code>--mode all</code> или слишком высокий <code>--fps</code>.</td><td>Использовать <code>count</code>, <code>every-seconds</code> или ограничить диапазон.</td></tr>
+    <tr><td>Файлы не перезаписываются</td><td>По умолчанию включен безопасный режим FFmpeg <code>-n</code>.</td><td>Добавить <code>--overwrite</code>.</td></tr>
+    <tr><td>Windows-сборка через <code>GOOS=windows go run</code> падает</td><td>Нельзя запускать Windows build-wrapper на Linux.</td><td>Использовать <code>go run ./tools/build --target-os windows --target-arch amd64</code>.</td></tr>
+  </tbody></table>
+
+  <h2 id="reference" class="page-break">13. Справочник параметров</h2>
+  <table><thead><tr><th>Параметр</th><th>По умолчанию</th><th>Описание</th></tr></thead><tbody>
+    <tr><td><code>input</code></td><td>обязательный</td><td>Путь к входному видео.</td></tr>
+    <tr><td><code>--out</code></td><td><code>frames</code></td><td>Папка для кадров.</td></tr>
+    <tr><td><code>--mode</code></td><td><code>fps</code></td><td>Режим: <code>fps</code>, <code>every-seconds</code>, <code>every-frame</code>, <code>count</code>, <code>all</code>.</td></tr>
+    <tr><td><code>--fps</code></td><td><code>1</code></td><td>Кадров в секунду для режима <code>fps</code>.</td></tr>
+    <tr><td><code>--seconds</code></td><td><code>1</code></td><td>Интервал в секундах для режима <code>every-seconds</code>.</td></tr>
+    <tr><td><code>--frame-step</code></td><td><code>1</code></td><td>Каждый N-й декодированный кадр для режима <code>every-frame</code>.</td></tr>
+    <tr><td><code>--count</code></td><td><code>0</code></td><td>Целевое количество кадров для режима <code>count</code>.</td></tr>
+    <tr><td><code>--from</code></td><td>пусто</td><td>Начало диапазона.</td></tr>
+    <tr><td><code>--to</code></td><td>пусто</td><td>Конец диапазона.</td></tr>
+    <tr><td><code>--format</code></td><td><code>jpg</code></td><td>Формат изображений: <code>jpg</code>, <code>png</code>, <code>webp</code>.</td></tr>
+    <tr><td><code>--quality</code></td><td><code>90</code></td><td>Качество для JPG/WEBP, шкала 1-100.</td></tr>
+    <tr><td><code>--prefix</code></td><td><code>frame</code></td><td>Префикс имени файла.</td></tr>
+    <tr><td><code>--input-dir</code></td><td>пусто</td><td>Папка исходных видео для пакетной обработки.</td></tr>
+    <tr><td><code>--batch-layout</code></td><td><code>mirror</code></td><td>Раскладка batch-вывода: <code>mirror</code> или <code>flat</code>.</td></tr>
+    <tr><td><code>--recursive</code></td><td><code>true</code></td><td>Рекурсивно сканировать <code>--input-dir</code>.</td></tr>
+    <tr><td><code>--extensions</code></td><td>видео-список</td><td>Расширения файлов для пакетной обработки.</td></tr>
+    <tr><td><code>--keep-going</code></td><td><code>false</code></td><td>Продолжать batch после ошибок отдельных файлов.</td></tr>
+    <tr><td><code>--overwrite</code></td><td><code>false</code></td><td>Разрешить перезапись существующих файлов.</td></tr>
+    <tr><td><code>--dry-run</code></td><td><code>false</code></td><td>Показать FFmpeg-команду без запуска.</td></tr>
+    <tr><td><code>--ffmpeg</code></td><td>автопоиск</td><td>Явный путь к FFmpeg.</td></tr>
+    <tr><td><code>--ffprobe</code></td><td>автопоиск</td><td>Явный путь к FFprobe.</td></tr>
+    <tr><td><code>--version</code></td><td><code>false</code></td><td>Показать версию утилиты.</td></tr>
+  </tbody></table>
+</body>
+</html>

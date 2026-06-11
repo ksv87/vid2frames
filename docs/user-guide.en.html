@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vid2frames User Guide</title>
+  <style>
+    @page { size: A4; margin: 16mm 15mm 18mm; }
+    :root {
+      --ink: #172026;
+      --muted: #5d6975;
+      --line: #d8e0e7;
+      --soft: #f4f7f9;
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --code: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 10.8pt/1.48 "Inter", "Segoe UI", Arial, sans-serif;
+      background: white;
+    }
+    .cover {
+      min-height: 247mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      border-top: 8px solid var(--accent);
+      padding-top: 28mm;
+    }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 9pt; }
+    h1 { font-size: 38pt; line-height: 1.02; margin: 8mm 0 6mm; letter-spacing: 0; }
+    .subtitle { font-size: 15pt; color: var(--muted); max-width: 150mm; }
+    .cover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 18mm; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 6mm; background: var(--soft); }
+    .metric strong { display: block; font-size: 18pt; color: var(--accent); margin-bottom: 2mm; }
+    .footer-note { color: var(--muted); font-size: 9.5pt; }
+    h2 { font-size: 21pt; line-height: 1.15; margin: 12mm 0 4mm; padding-bottom: 2mm; border-bottom: 1px solid var(--line); page-break-after: avoid; }
+    h3 { font-size: 14pt; margin: 8mm 0 2.5mm; page-break-after: avoid; }
+    h4 { font-size: 11.5pt; margin: 5mm 0 1.5mm; page-break-after: avoid; }
+    p { margin: 0 0 3.5mm; }
+    a { color: var(--accent); text-decoration: none; }
+    code, pre { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
+    code { color: var(--code); background: #eef2f5; padding: 0.2mm 1mm; border-radius: 4px; font-size: 9.7pt; }
+    pre { background: #111827; color: #eef2ff; border-radius: 8px; padding: 4mm; overflow-wrap: break-word; white-space: pre-wrap; font-size: 8.8pt; line-height: 1.42; margin: 2mm 0 5mm; page-break-inside: avoid; }
+    pre .comment { color: #93c5fd; }
+    table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; page-break-inside: avoid; }
+    th, td { border: 1px solid var(--line); padding: 2.8mm 3mm; vertical-align: top; }
+    th { background: #e7f3f1; text-align: left; color: #0f3f3a; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    .toc { columns: 2; column-gap: 10mm; margin-top: 8mm; }
+    .toc a { display: block; break-inside: avoid; color: var(--ink); padding: 1.6mm 0; border-bottom: 1px dotted var(--line); }
+    .callout { border-left: 4px solid var(--accent); background: #eef8f6; padding: 4mm 5mm; margin: 4mm 0 6mm; page-break-inside: avoid; }
+    .warn { border-left-color: var(--accent-2); background: #fff7ed; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 4mm 0 6mm; }
+    .card { border: 1px solid var(--line); border-radius: 8px; padding: 4mm; page-break-inside: avoid; }
+    .card h3, .card h4 { margin-top: 0; }
+    .page-break { page-break-before: always; }
+    .small { font-size: 9.2pt; color: var(--muted); }
+    .kbd { display: inline-block; border: 1px solid #bcc7d1; border-bottom-width: 2px; border-radius: 4px; padding: 0 .9mm; background: white; font-size: 8.8pt; }
+    ul, ol { margin: 0 0 4mm 6mm; padding: 0; }
+    li { margin-bottom: 1.4mm; }
+    .cmd-title { font-weight: 700; color: #dbeafe; display: block; margin-bottom: 1mm; }
+    .stamp { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1mm 3mm; margin-right: 1.5mm; color: var(--muted); background: white; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="eyebrow">User guide</div>
+      <h1>vid2frames</h1>
+      <p class="subtitle">A detailed guide to extracting frames from video: FPS-based modes, time-based modes, every Nth frame, a fixed number of frames, time ranges, formats, quality, and building with bundled FFmpeg.</p>
+      <div class="cover-grid">
+        <div class="metric"><strong>5 modes</strong>fps, every-seconds, every-frame, count, all</div>
+        <div class="metric"><strong>3 formats</strong>JPG, PNG, WEBP</div>
+        <div class="metric"><strong>2 platforms</strong>Windows and Linux with FFmpeg auto-download at build time</div>
+        <div class="metric"><strong>0 runtime deps</strong>when using the dist package with bin/ffmpeg and bin/ffprobe</div>
+      </div>
+    </div>
+    <p class="footer-note">Document version: 1.0. Project: vid2frames. The commands below assume a ready-made binary from the dist folder or a binary available in PATH.</p>
+  </section>
+
+  <h2>Table of contents</h2>
+  <nav class="toc">
+    <a href="#overview">1. What the tool does</a>
+    <a href="#install">2. Installation and dist layout</a>
+    <a href="#syntax">3. General syntax</a>
+    <a href="#modes">4. All extraction modes</a>
+    <a href="#ranges">5. Time ranges</a>
+    <a href="#formats">6. Formats and quality</a>
+    <a href="#outputs">7. File names and directories</a>
+    <a href="#batch">8. Batch processing</a>
+    <a href="#recipes">9. Ready-made recipes</a>
+    <a href="#build">10. Building with FFmpeg auto-download</a>
+    <a href="#macos">11. macOS</a>
+    <a href="#troubleshooting">12. Troubleshooting</a>
+    <a href="#reference">13. Flag reference</a>
+  </nav>
+
+  <h2 id="overview">1. What the tool does</h2>
+  <p><code>vid2frames</code> extracts images from a video file through FFmpeg. The tool does not decode video itself: it builds a correct FFmpeg command, wires up the filters, and takes care of the mode, quality, time ranges and output paths.</p>
+  <div class="callout">
+    <strong>The core idea:</strong> the user runs a single binary, while FFmpeg and FFprobe sit next to it in the <code>bin/</code> folder. That is why on Windows and Linux there is no need to install FFmpeg system-wide.
+  </div>
+  <p>Five extraction variants are supported:</p>
+  <table>
+    <thead><tr><th>Mode</th><th>When to use</th><th>Key flag</th></tr></thead>
+    <tbody>
+      <tr><td><code>fps</code></td><td>You need a fixed number of frames per second.</td><td><code>--fps</code></td></tr>
+      <tr><td><code>every-seconds</code></td><td>You need a frame every N seconds.</td><td><code>--seconds</code></td></tr>
+      <tr><td><code>every-frame</code></td><td>You need every Nth decoded frame of the source video.</td><td><code>--frame-step</code></td></tr>
+      <tr><td><code>count</code></td><td>You need about N evenly spaced frames over the whole video or a range.</td><td><code>--count</code></td></tr>
+      <tr><td><code>all</code></td><td>You need every decoded frame dumped.</td><td>none</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="install">2. Installation and dist layout</h2>
+  <p>A ready-made build should look like this:</p>
+  <div class="grid">
+    <div class="card"><h3>Windows</h3><pre>dist/windows-amd64/
+  vid2frames.exe
+  bin/ffmpeg.exe
+  bin/ffprobe.exe</pre></div>
+    <div class="card"><h3>Linux</h3><pre>dist/linux-amd64/
+  vid2frames
+  bin/ffmpeg
+  bin/ffprobe</pre></div>
+  </div>
+  <p>At startup the tool looks for FFmpeg in this order:</p>
+  <ol>
+    <li>A path passed explicitly via <code>--ffmpeg</code> or <code>--ffprobe</code>.</li>
+    <li>The <code>bin/</code> folder next to the <code>vid2frames</code> executable.</li>
+    <li>The same folder where <code>vid2frames</code> resides.</li>
+    <li>The system <code>PATH</code>.</li>
+  </ol>
+  <div class="warn callout"><strong>Important:</strong> the <code>count</code> mode uses <code>ffprobe</code>, because it needs to know the video duration to compute the sampling rate.</div>
+
+  <h2 id="syntax">3. General syntax</h2>
+  <pre><span class="cmd-title">Basic form</span>vid2frames [options] input.mp4</pre>
+  <p>The input video path is always the last positional argument. The default output folder is <code>frames</code>. The default format is <code>jpg</code>. The default filename prefix is <code>frame</code>.</p>
+  <pre><span class="cmd-title">Minimal run</span>vid2frames input.mp4</pre>
+  <p>This run uses the default mode <code>--mode fps --fps 1</code>, i.e. it extracts one frame per second.</p>
+  <pre><span class="cmd-title">Check the command without converting</span>vid2frames --mode count --count 30 --dry-run input.mp4</pre>
+  <p><code>--dry-run</code> prints the FFmpeg command but creates no frames. This is handy for checking the filter, the range, and the paths.</p>
+
+  <h2 id="modes" class="page-break">4. All extraction modes</h2>
+  <h3>4.1 The fps mode</h3>
+  <p>The <code>fps</code> mode takes a given number of frames per second. Good for previews, analytics, datasets, timelapses, and quick samples.</p>
+  <pre>vid2frames --mode fps --fps 1 --out frames input.mp4</pre>
+  <table><thead><tr><th>Value</th><th>Result</th></tr></thead><tbody>
+    <tr><td><code>--fps 1</code></td><td>1 frame every second.</td></tr>
+    <tr><td><code>--fps 2</code></td><td>2 frames every second.</td></tr>
+    <tr><td><code>--fps 0.5</code></td><td>1 frame every 2 seconds.</td></tr>
+  </tbody></table>
+
+  <h3>4.2 The every-seconds mode</h3>
+  <p>The <code>every-seconds</code> mode is convenient when you think in intervals rather than frequency.</p>
+  <pre>vid2frames --mode every-seconds --seconds 5 input.mp4</pre>
+  <p>The command above takes one frame every 5 seconds. It is equivalent to <code>--mode fps --fps 0.2</code>, but reads more naturally.</p>
+
+  <h3>4.3 The every-frame mode</h3>
+  <p>The <code>every-frame</code> mode picks every Nth decoded frame of the source video. This differs from time-based sampling: with a 60 FPS source and <code>--frame-step 10</code> you get roughly 6 frames per second. With a 25 FPS source you get roughly 2.5 frames per second.</p>
+  <pre>vid2frames --mode every-frame --frame-step 10 input.mp4</pre>
+  <div class="callout"><strong>When to pick it:</strong> when the frame index matters — e.g. for ML labeling, debugging video pipelines, or inspecting every Nth source frame.</div>
+
+  <h3>4.4 The count mode</h3>
+  <p>The <code>count</code> mode computes the sampling rate by itself so that the requested number of images covers the whole video duration or the selected range.</p>
+  <pre>vid2frames --mode count --count 120 input.mp4</pre>
+  <p>If the video is 60 seconds long, the command above computes roughly <code>fps=2</code> and caps the result at 120 frames. For a range, the duration is derived from <code>--from</code> and <code>--to</code>.</p>
+  <pre>vid2frames --mode count --count 20 --from 00:01:00 --to 00:02:00 input.mp4</pre>
+  <div class="warn callout"><strong>Accuracy:</strong> the mode aims for the requested number of frames, but the actual result depends on decoding, duration, the container, and FFmpeg behavior at the boundaries. The tool additionally sets <code>-frames:v</code> so the output never exceeds <code>--count</code>.</div>
+
+  <h3>4.5 The all mode</h3>
+  <p>The <code>all</code> mode exports every decoded frame. It is the heaviest mode in terms of disk and time.</p>
+  <pre>vid2frames --mode all --out all_frames input.mp4</pre>
+  <p>For a long video this mode can create hundreds of thousands of files. Estimate the FPS and duration beforehand.</p>
+
+  <h2 id="ranges">5. Time ranges</h2>
+  <p>The <code>--from</code> and <code>--to</code> flags limit the processed section of the video. Accepted time formats:</p>
+  <table><thead><tr><th>Format</th><th>Example</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>seconds</td><td><code>90</code></td><td>90 seconds</td></tr>
+    <tr><td>seconds with suffix</td><td><code>10s</code></td><td>10 seconds</td></tr>
+    <tr><td>minutes:seconds</td><td><code>01:30</code></td><td>1 minute 30 seconds</td></tr>
+    <tr><td>hours:minutes:seconds</td><td><code>01:02:03</code></td><td>1 hour 2 minutes 3 seconds</td></tr>
+  </tbody></table>
+  <pre>vid2frames --mode fps --fps 2 --from 00:01:00 --to 00:01:30 input.mp4</pre>
+  <p>The command above takes 2 frames per second only between 1:00 and 1:30.</p>
+
+  <h2 id="formats">6. Formats and quality</h2>
+  <p>The <code>--format</code> flag controls the image extension and codec.</p>
+  <table><thead><tr><th>Format</th><th>When to use</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><code>jpg</code></td><td>Previews, datasets, lots of frames, saving space.</td><td>Lossy compression, controlled by <code>--quality</code>.</td></tr>
+    <tr><td><code>png</code></td><td>Lossless frames, UI screenshots, exact pixels.</td><td>Files are often larger; <code>--quality</code> does not apply.</td></tr>
+    <tr><td><code>webp</code></td><td>Compact frames for a web pipeline.</td><td>Compression controlled by <code>--quality</code>.</td></tr>
+  </tbody></table>
+  <pre>vid2frames --mode count --count 50 --format jpg --quality 85 input.mp4
+vid2frames --mode fps --fps 1 --format png input.mp4
+vid2frames --mode every-seconds --seconds 10 --format webp --quality 80 input.mp4</pre>
+  <p>For JPG the tool maps the friendly <code>1-100</code> scale onto FFmpeg's <code>-q:v</code> scale, where a lower value means better quality. For WEBP the value is passed to FFmpeg as the quality directly.</p>
+
+  <h2 id="outputs">7. File names and directories</h2>
+  <p>By default frames are written to the <code>frames</code> folder and named <code>frame_000001.jpg</code>, <code>frame_000002.jpg</code>, and so on.</p>
+  <pre>vid2frames --out preview --prefix shot --format png input.mp4</pre>
+  <p>Result:</p>
+  <pre>preview/shot_000001.png
+preview/shot_000002.png
+preview/shot_000003.png</pre>
+  <p>If files already exist, FFmpeg will not overwrite them without <code>--overwrite</code>.</p>
+  <pre>vid2frames --mode count --count 10 --out frames --overwrite input.mp4</pre>
+
+
+  <h2 id="batch">8. Batch processing</h2>
+  <p>Batch mode is enabled by the <code>--input-dir</code> flag. Instead of a single video the tool scans a folder, finds video files by extension, and applies the same extraction mode to every file: <code>fps</code>, <code>every-seconds</code>, <code>every-frame</code>, <code>count</code> or <code>all</code>.</p>
+  <pre><span class="cmd-title">Mirror the folder tree</span>vid2frames --input-dir videos --out frames --mode count --count 20</pre>
+  <p>The default is <code>--batch-layout mirror</code>. A separate folder is created for each video, and the tree relative to <code>--input-dir</code> is reproduced inside <code>--out</code>.</p>
+  <pre>videos/cam1/day/a.mp4       -> frames/cam1/day/a/frame_000001.jpg
+videos/cam1/day/b.mp4       -> frames/cam1/day/b/frame_000001.jpg
+videos/cam2/session/c.mov   -> frames/cam2/session/c/frame_000001.jpg</pre>
+  <h3>Flat output into one folder</h3>
+  <p>If you want all frames in a single directory, use <code>--batch-layout flat</code>. In this mode <code>--out</code> gets no subfolders: all frames are written straight into it, and the relative path of the source video is added to the filename prefix.</p>
+  <pre><span class="cmd-title">One output folder without name conflicts</span>vid2frames --input-dir videos --out frames --batch-layout flat --mode fps --fps 1</pre>
+  <pre>videos/cam1/day/a.mp4       -> frames/frame_cam1_day_a_mp4_000001.jpg
+videos/cam1/day/b.mp4       -> frames/frame_cam1_day_b_mp4_000001.jpg
+videos/cam2/session/c.mov   -> frames/frame_cam2_session_c_mov_000001.jpg</pre>
+  <div class="callout"><strong>Overwrite protection:</strong> in flat mode the prefix includes the relative path and the extension of the source video. So files from different subfolders, as well as files like <code>a.mp4</code>/<code>a.mov</code>, get distinct names.</div>
+  <h3>Scan settings</h3>
+  <table><thead><tr><th>Flag</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>--recursive</code></td><td>Scan the folder tree recursively. Enabled by default. For top level only, use <code>--recursive=false</code>.</td></tr>
+    <tr><td><code>--extensions</code></td><td>Comma-separated extension list. Default: <code>mp4,mov,mkv,avi,webm,m4v,mpg,mpeg,wmv,flv,ts,m2ts</code>.</td></tr>
+    <tr><td><code>--keep-going</code></td><td>Keep processing remaining files if one file fails.</td></tr>
+    <tr><td><code>--batch-layout</code></td><td><code>mirror</code> to reproduce the tree, or <code>flat</code> for a single output folder.</td></tr>
+  </tbody></table>
+
+  <h2 id="recipes" class="page-break">9. Ready-made recipes</h2>
+  <div class="card"><h3>Make 30 evenly spaced previews of the whole video</h3><pre>vid2frames --mode count --count 30 --out preview input.mp4</pre></div>
+  <div class="card"><h3>Grab a frame every 10 seconds</h3><pre>vid2frames --mode every-seconds --seconds 10 --out every10s input.mp4</pre></div>
+  <div class="card"><h3>Dump every 25th frame</h3><pre>vid2frames --mode every-frame --frame-step 25 --out every25frames input.mp4</pre></div>
+  <div class="card"><h3>Take 2 frames per second from the first hour</h3><pre>vid2frames --mode fps --fps 2 --from 0 --to 01:00:00 --out first_hour input.mp4</pre></div>
+  <div class="card"><h3>Make PNG frames from a short range</h3><pre>vid2frames --mode all --from 00:00:10 --to 00:00:15 --format png --out exact_frames input.mp4</pre></div>
+  <div class="card"><h3>Check the FFmpeg command before running</h3><pre>vid2frames --mode count --count 100 --format webp --quality 75 --dry-run input.mp4</pre></div>
+
+  <h2 id="build">10. Building with FFmpeg auto-download</h2>
+  <p>The project ships a build wrapper, <code>tools/build</code>. It downloads FFmpeg/FFprobe for the selected platform, places them in <code>dist/&lt;os&gt;-&lt;arch&gt;/bin/</code>, and builds the application.</p>
+  <pre><span class="cmd-title">Current platform</span>go run ./tools/build</pre>
+  <pre><span class="cmd-title">Windows x64</span>go run ./tools/build --target-os windows --target-arch amd64</pre>
+  <pre><span class="cmd-title">Linux x64</span>go run ./tools/build --target-os linux --target-arch amd64
+go run ./tools/build --target-os darwin --target-arch arm64 --no-ffmpeg
+go run ./tools/build --target-os darwin --target-arch amd64 --no-ffmpeg</pre>
+  <p>Supported bundled targets:</p>
+  <p><span class="stamp">windows/amd64</span><span class="stamp">windows/arm64</span><span class="stamp">linux/amd64</span><span class="stamp">linux/arm64</span></p>
+  <p>Downloaded archives are cached in <code>.cache/ffmpeg/</code>. Rebuilding the same target uses the cache and does not download the archive again.</p>
+  <div class="warn callout"><strong>Why not <code>GOOS=windows go run ./tools/build</code>:</strong> that would make Go build the build wrapper itself for Windows and then try to run a Windows binary on Linux. That is why the target is set with the <code>--target-os</code> and <code>--target-arch</code> flags.</div>
+
+
+  <h2 id="macos">11. macOS</h2>
+  <p>For macOS the build wrapper builds the application itself but does not download bundled FFmpeg. This is intentional: on a Mac it is more reliable to use FFmpeg from Homebrew.</p>
+  <pre><span class="cmd-title">Apple Silicon build</span>go run ./tools/build --target-os darwin --target-arch arm64 --no-ffmpeg</pre>
+  <pre><span class="cmd-title">Intel Mac build</span>go run ./tools/build --target-os darwin --target-arch amd64 --no-ffmpeg</pre>
+  <p>On the Mac itself, install FFmpeg before use:</p>
+  <pre>brew install ffmpeg</pre>
+  <p>After that <code>vid2frames</code> will find <code>ffmpeg</code> and <code>ffprobe</code> through the system <code>PATH</code>. If FFmpeg is not found, the tool prints a hint with the Homebrew command.</p>
+
+  <h2 id="troubleshooting">12. Troubleshooting</h2>
+  <table><thead><tr><th>Symptom</th><th>Cause</th><th>What to do</th></tr></thead><tbody>
+    <tr><td><code>ffmpeg not found</code></td><td>No <code>bin/ffmpeg</code> next to the binary, and FFmpeg is not in PATH.</td><td>Use the dist build or pass <code>--ffmpeg PATH</code>.</td></tr>
+    <tr><td><code>ffprobe not found</code></td><td>The <code>count</code> mode is used but FFprobe is missing.</td><td>Put <code>ffprobe</code> into <code>bin/</code> or pass <code>--ffprobe PATH</code>.</td></tr>
+    <tr><td>Fewer frames than expected</td><td>Short range, container quirks, or video boundaries.</td><td>Check <code>--from</code>/<code>--to</code>, run with <code>--dry-run</code>.</td></tr>
+    <tr><td>Way too many files</td><td><code>--mode all</code> was used or <code>--fps</code> is too high.</td><td>Use <code>count</code>, <code>every-seconds</code>, or limit the range.</td></tr>
+    <tr><td>Files are not overwritten</td><td>FFmpeg's safe mode <code>-n</code> is on by default.</td><td>Add <code>--overwrite</code>.</td></tr>
+    <tr><td>Windows build via <code>GOOS=windows go run</code> fails</td><td>A Windows build wrapper cannot run on Linux.</td><td>Use <code>go run ./tools/build --target-os windows --target-arch amd64</code>.</td></tr>
+  </tbody></table>
+
+  <h2 id="reference" class="page-break">13. Flag reference</h2>
+  <table><thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>input</code></td><td>required</td><td>Path to the input video.</td></tr>
+    <tr><td><code>--out</code></td><td><code>frames</code></td><td>Output folder for frames.</td></tr>
+    <tr><td><code>--mode</code></td><td><code>fps</code></td><td>Mode: <code>fps</code>, <code>every-seconds</code>, <code>every-frame</code>, <code>count</code>, <code>all</code>.</td></tr>
+    <tr><td><code>--fps</code></td><td><code>1</code></td><td>Frames per second for the <code>fps</code> mode.</td></tr>
+    <tr><td><code>--seconds</code></td><td><code>1</code></td><td>Interval in seconds for the <code>every-seconds</code> mode.</td></tr>
+    <tr><td><code>--frame-step</code></td><td><code>1</code></td><td>Every Nth decoded frame for the <code>every-frame</code> mode.</td></tr>
+    <tr><td><code>--count</code></td><td><code>0</code></td><td>Target number of frames for the <code>count</code> mode.</td></tr>
+    <tr><td><code>--from</code></td><td>empty</td><td>Range start.</td></tr>
+    <tr><td><code>--to</code></td><td>empty</td><td>Range end.</td></tr>
+    <tr><td><code>--format</code></td><td><code>jpg</code></td><td>Image format: <code>jpg</code>, <code>png</code>, <code>webp</code>.</td></tr>
+    <tr><td><code>--quality</code></td><td><code>90</code></td><td>Quality for JPG/WEBP, scale 1-100.</td></tr>
+    <tr><td><code>--prefix</code></td><td><code>frame</code></td><td>Filename prefix.</td></tr>
+    <tr><td><code>--input-dir</code></td><td>empty</td><td>Source video folder for batch processing.</td></tr>
+    <tr><td><code>--batch-layout</code></td><td><code>mirror</code></td><td>Batch output layout: <code>mirror</code> or <code>flat</code>.</td></tr>
+    <tr><td><code>--recursive</code></td><td><code>true</code></td><td>Scan <code>--input-dir</code> recursively.</td></tr>
+    <tr><td><code>--extensions</code></td><td>video list</td><td>File extensions for batch processing.</td></tr>
+    <tr><td><code>--keep-going</code></td><td><code>false</code></td><td>Continue the batch after per-file errors.</td></tr>
+    <tr><td><code>--overwrite</code></td><td><code>false</code></td><td>Allow overwriting existing files.</td></tr>
+    <tr><td><code>--dry-run</code></td><td><code>false</code></td><td>Print the FFmpeg command without running it.</td></tr>
+    <tr><td><code>--ffmpeg</code></td><td>auto-detect</td><td>Explicit FFmpeg path.</td></tr>
+    <tr><td><code>--ffprobe</code></td><td>auto-detect</td><td>Explicit FFprobe path.</td></tr>
+    <tr><td><code>--version</code></td><td><code>false</code></td><td>Print the tool version.</td></tr>
+  </tbody></table>
+</body>
+</html>
